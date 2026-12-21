@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalimati – Prototipe Interaktif</title>
+<meta name="claude:search" content="Prototipe aplikasi mobile belajar kosakata bahasa Arab tema Di Kelas (mufradat). Ada kartu kata dengan audio dan harakat, latihan memilih atau mengucapkan kata, umpan balik skor, profil progres, pengaturan aksesibilitas, dan simulasi pemindai benda AR. Mirip aplikasi flashcard bahasa.">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--gold:#B8892B;--bg:#FBF7EE;--card:#fff;--ink:#1B1B1B;--mute:#555;--pri:#0B5D4B;--onpri:#fff;--acc:#8A6212;--ok:#0B5D4B;--bad:#A8261E;--line:#CFC7B0;--fs:1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-hc="1"]{--gold:#FFE600;--bg:#000;--card:#000;--ink:#fff;--mute:#fff;--pri:#FFE600;--onpri:#000;--acc:#FFE600;--ok:#7CFF9B;--bad:#FF8A8A;--line:#fff}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:calc(17px*var(--fs));line-height:1.5}
+#app{max-width:460px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--pri);color:var(--onpri);border-bottom:4px solid var(--gold);padding:14px 16px;font-weight:700;display:flex;align-items:center;gap:10px}
+header button{background:none;border:0;color:inherit;font:inherit;padding:8px;min-height:48px}
+main{flex:1;padding:16px;padding-bottom:84px}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:460px;margin:0 auto;display:flex;background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;min-height:56px;border:0;background:none;color:var(--pri);font:inherit;font-size:.82em;font-weight:700}
+nav button[aria-current="page"]{border-top:4px solid var(--gold);background:color-mix(in srgb,var(--pri) 12%,transparent)}
+button{font:inherit;color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:10px;padding:14px;margin-bottom:12px}
+.btn{display:block;width:100%;min-height:52px;border-radius:12px;border:2px solid var(--pri);background:var(--pri);color:var(--onpri);font-weight:700;margin-bottom:10px;padding:10px}
+.btn.o{background:var(--card);color:var(--pri)}
+.btn:disabled{opacity:.55}
+.ar{font-family:Amiri,"Noto Naskh Arabic","Traditional Arabic",serif;direction:rtl;line-height:2;margin:0}
+.big{font-size:calc(4.2rem*var(--fs));text-align:center;line-height:1.8}
+.mid{font-size:calc(1.8rem*var(--fs));text-align:center}
+.pic{font-size:5rem;text-align:center;padding:10px;border:2px dashed var(--line);background:#EFEADB;border-radius:10px;margin-bottom:12px}
+.bar{height:10px;border-radius:5px;background:var(--line);margin-top:8px}.bar i{display:block;height:100%;border-radius:5px;background:var(--pri)}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g3 .btn{margin:0;min-height:76px}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.opt{display:block;width:100%;min-height:56px;margin-bottom:10px;border:2px solid var(--line);background:var(--card);border-radius:12px;font-size:calc(1.7rem*var(--fs));font-family:Amiri,"Noto Naskh Arabic",serif;direction:rtl}
+.opt.ok{border-color:var(--ok);background:var(--ok);color:var(--onpri)}
+.opt.bad{border-color:var(--bad);color:var(--bad)}
+.mute{color:var(--mute)}
+h2{font-size:1.15em;margin:0 0 8px}
+.tag{display:inline-block;border-radius:8px;padding:0 8px;font-weight:700;border:2px solid currentColor}
+input,select{font:inherit;min-height:48px;width:100%;box-sizing:border-box;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid var(--line)}
+.set input{width:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);border-radius:10px;padding:2px 10px}
+.chip.on{border-color:var(--ok);color:var(--ok);font-weight:700}
+.cam{background:#1d1d1d;border-radius:14px;padding:16px;color:#fff;min-height:210px;position:relative;text-align:center}
+.cam .it{font-size:4.5rem;position:relative;display:inline-block;padding:6px 14px;border:2px dashed #fff;margin-top:70px}
+.bub{position:absolute;left:50%;transform:translateX(-50%);top:-62px;background:#fff;color:#111;border-radius:12px;padding:0 14px;border:0;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;max-width:88%;display:none;z-index:9}
+:root[data-rm="1"] *{transition:none!important;animation:none!important}
+</style></head>
+<body><div id="app"></div><div id="toast" role="status"></div>
+<script>
+const W=[["قَلَمٌ","qalamun","pena","✏️","m"],["كِتَابٌ","kitābun","buku","📖","m"],["دَفْتَرٌ","daftarun","buku tulis","📓","m"],["مِسْطَرَةٌ","misṭaratun","penggaris","📏","f"],["مِمْحَاةٌ","mimḥātun","penghapus","🧽","f"],["مِبْرَاةٌ","mibrātun","rautan pensil","🧰","f"],["حَقِيبَةٌ","ḥaqībatun","tas","🎒","f"],["سَبُّورَةٌ","sabbūratun","papan tulis","🪧","f"],["مَكْتَبٌ","maktabun","meja","🗄️","m"],["كُرْسِيٌّ","kursiyyun","kursi","🪑","m"]];
+const LV=[{n:"Level 1 · Alat Tulis",a:"أَدَوَاتُ الْكِتَابَةِ",r:[0,5]},{n:"Level 2 · Perabot dan Tas",a:"الْأَثَاثُ",r:[5,10]}];
+const strip=t=>t.replace(/[\u064B-\u0652\u0670]/g,"");
+let P={name:"",kls:"",seen:[],ok:[],hv:1,fs:1,hc:0,rate:.8,rm:0,onb:0};
+try{Object.assign(P,JSON.parse(localStorage.getItem("kalimati")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("kalimati",JSON.stringify(P))}catch(e){}};
+let scr=P.onb?"home":"onb",wi=0,lvl=0,act=null,ar=null,hist=[];
+const $=s=>document.querySelector(s),R=document.documentElement;
+function look(){R.style.setProperty("--fs",P.fs);P.hc?R.dataset.hc="1":delete R.dataset.hc;P.rm?R.dataset.rm="1":delete R.dataset.rm}
+const H=t=>P.hv?t:strip(t);
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.k);toast.k=setTimeout(()=>t.style.display="none",2600)}
+function speak(t,slow){if(!("speechSynthesis"in window))return toast("Suara tidak didukung perangkat ini. Baca teks latinnya.");const u=new SpeechSynthesisUtterance(t);u.lang="ar-SA";u.rate=slow?P.rate*.7:P.rate;if(!speechSynthesis.getVoices().some(v=>v.lang.startsWith("ar")))toast("Suara Arab belum terpasang di perangkat ini. Baca teks latinnya.");speechSynthesis.cancel();speechSynthesis.speak(u)}
+const pct=()=>Math.round(P.ok.length/W.length*100);
+const lvPct=l=>{const[a,b]=LV[l].r;return Math.round(P.ok.filter(i=>i>=a&&i<b).length/(b-a)*100)};
+const sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const nav=s=>["home","menu","prof","set"].includes(s);
+function go(s){if(s!==scr)hist.push(scr);scr=s;draw()}
+function head(t,back){return`<header>${back?'<button data-a="back" aria-label="Kembali">◀</button>':""}<span>${t}</span></header>`}
+function draw(){
+ let h="",b="";
+ if(scr==="onb"){h=head("Selamat datang");b=`<p class="ar mid" lang="ar">مَرْحَبًا بِكَ</p><p style="text-align:center">Selamat datang di Kalimati</p>
+ <label>Kode kelas dari guru (opsional)<input id="kls" placeholder="KLS-0000" value="${P.kls}"></label><br><br>
+ <label>Nama panggilan (bukan nama lengkap)<input id="nm" value="${P.name}"></label>
+ <div class="card" style="margin-top:14px">Mikrofon (latihan bicara) dan kamera (AR) bersifat opsional dan hanya diminta saat dipakai. Suara dan foto tidak disimpan; yang tersimpan hanya skor di perangkat ini.</div>
+ <button class="btn" data-a="start">Mulai</button>`}
+ if(scr==="home"){h=head('Kalimati · <span class="ar" lang="ar">كَلِمَاتِي</span>');b=`<h2>Halo, ${P.name||"Pelajar"}!</h2>
+ <div class="card"><span class="mute">Tema hari ini</span><p class="ar mid" lang="ar">فِي الْفَصْلِ</p><div style="text-align:center">Di Kelas · 10 kata</div><div class="bar"><i style="width:${pct()}%"></i></div><small>${P.ok.length} dari 10 kata dikuasai</small></div>
+ <button class="btn" data-a="go" data-s="menu">Lanjutkan belajar</button>
+ <div class="g3"><button class="btn o" data-a="go" data-s="menu"><span class="ar" lang="ar" style="font-size:1.3em;display:block">تَعَلَّمْ</span>Belajar</button><button class="btn o" data-a="quiz" data-l="0"><span class="ar" lang="ar" style="font-size:1.3em;display:block">تَدَرَّبْ</span>Latihan</button><button class="btn o" data-a="go" data-s="ar"><span class="ar" lang="ar" style="font-size:1.3em;display:block">اِكْتَشِفْ</span>Scan AR</button></div>
+ <div class="card" style="margin-top:12px">Misi kelas: kuasai 5 kata <b>${Math.min(P.ok.length,5)}/5</b><div class="bar"><i style="width:${Math.min(P.ok.length,5)*20}%"></i></div></div>`}
+ if(scr==="menu"){h=head("Menu Materi");b=LV.map((l,k)=>`<div class="card"><b>${l.n}</b><p class="ar" lang="ar" style="font-size:1.5em;text-align:left;direction:ltr;margin:0">${l.a}</p><div class="bar"><i style="width:${lvPct(k)}%"></i></div><small>${lvPct(k)===100?"✓ Selesai":lvPct(k)+"% dikuasai"}</small>
+ <div class="row" style="margin-top:10px"><button class="btn" style="margin:0" data-a="learn" data-l="${k}">Belajar</button><button class="btn o" style="margin:0" data-a="quiz" data-l="${k}">Latihan</button></div></div>`).join("")+
+ `<div class="card" style="${P.ok.length<6?"opacity:.7":""}"><b>Level 3 · Pola Kalimat</b><p class="ar" lang="ar" style="font-size:1.5em;direction:ltr;text-align:left;margin:0">مَا هَذَا؟</p>${P.ok.length<6?"<small>[Terkunci] kuasai 6 kata dulu</small>":'<button class="btn" style="margin:10px 0 0" data-a="quiz" data-l="2">Latihan kalimat</button>'}</div>
+ <button class="btn o" data-a="off">Unduh untuk offline</button>`}
+ if(scr==="word"){const w=W[wi],[a,z]=LV[lvl].r;h=head(LV[lvl].n+` · Kata ${wi-a+1}/${z-a}`,1);if(!P.seen.includes(wi)){P.seen.push(wi);save()}
+ const d=w[4]==="m"?"هَذَا":"هَذِهِ";b=`<div class="pic" role="img" aria-label="Gambar ${w[2]}">${w[3]}</div><p class="ar big" lang="ar">${H(w[0])}</p><p style="text-align:center"><i>${w[1]}</i> · ${w[2]}</p>
+ <div class="row"><button class="btn" data-a="say">▶ Dengar</button><button class="btn o" data-a="slow">Pelan</button></div>
+ <div class="card"><p class="ar mid" lang="ar">${H(d+" "+w[0].replace(/ٌ|ٍ/g,m=>m))}.</p><div style="text-align:center">${w[4]==="m"?"Ini":"Ini"} ${w[2]}.</div></div>
+ <label class="set"><span>Tampilkan harakat</span><input type="checkbox" data-a="hv" ${P.hv?"checked":""}></label>
+ <div class="row" style="margin-top:12px"><button class="btn o" data-a="prev" ${wi===a?"disabled":""}>◀ Sebelum</button><button class="btn" data-a="next">${wi===z-1?"Latihan":"Lanjut ▶"}</button></div>`}
+ if(scr==="quiz"){const q=act.q[act.k],w=W[q];h=head(`Latihan · Soal ${act.k+1}/${act.q.length}`,1);
+ const o=act.o;b=`<div class="pic" role="img" aria-label="Gambar ${w[2]}">${w[3]}</div><p style="text-align:center;font-size:1.1em">Apa bahasa Arabnya <b>“${w[2]}”</b>?</p>
+ ${o.map(i=>`<button class="opt ${act.sel===i?(i===q?"ok":"bad"):(act.done&&i===q?"ok":"")}" lang="ar" data-a="pick" data-i="${i}" ${act.done?"disabled":""}>${W[i][0]}</button>`).join("")}
+ <p aria-live="polite" style="min-height:3em;font-weight:700">${act.msg||""}</p>
+ ${act.done?'<button class="btn" data-a="nq">'+(act.k===act.q.length-1?"Lihat hasil":"Lanjut")+'</button>':'<button class="btn o" data-a="mic">🎤 Ucapkan jawabanmu (opsional)</button>'}`}
+ if(scr==="fb"){const n=act.res.filter(r=>r.ok).length;h=head("Hasil");b=`<p class="ar big" lang="ar" style="font-size:calc(3rem*var(--fs))">${n>=act.q.length-1?"أَحْسَنْتَ!":"حَاوِلْ مَرَّةً أُخْرَى"}</p><p style="text-align:center;font-size:1.3em"><b>Skor ${n}/${act.q.length}</b></p>
+ <div class="card">${act.res.map(r=>`<div class="set"><span class="ar" lang="ar" style="font-size:1.5em">${W[r.i][0]}</span><span class="tag" style="color:var(${r.ok?"--ok":"--bad"})">${r.ok?"✓ Tepat":"! Perbaiki"}</span></div>`).join("")}<small class="mute">Kata yang salah akan muncul lagi di latihan berikutnya. Ketuk Belajar untuk mengulang kartunya.</small></div>
+ <div class="row"><button class="btn o" data-a="quiz" data-l="${act.l}">Coba lagi</button><button class="btn" data-a="go" data-s="menu">Lanjut</button></div>`}
+ if(scr==="prof"){h=head("Profil dan Progres");b=`<div class="card" style="display:flex;gap:14px;align-items:center"><div style="width:56px;height:56px;border-radius:50%;background:var(--gold);color:#fff;display:grid;place-items:center;font-size:1.6em;font-weight:700">${(P.name||"P")[0].toUpperCase()}</div><div><b>${P.name||"Pelajar"}</b><br>Tema Di Kelas · ${pct()}%</div></div>
+ <div class="bar"><i style="width:${pct()}%"></i></div><h2 style="margin-top:16px">Kata dikuasai ${P.ok.length}/10</h2><div class="chips">${W.map((w,i)=>`<span class="chip ar ${P.ok.includes(i)?"on":""}" lang="ar" style="font-size:1.3em">${P.ok.includes(i)?"✓ ":""}${strip(w[0])}</span>`).join("")}</div>
+ <h2 style="margin-top:16px">Lencana</h2><div class="chips">${[["Pemula",1],["Separuh jalan",5],["Tuntas",10]].map(x=>`<span class="chip ${P.ok.length>=x[1]?"on":""}">${P.ok.length>=x[1]?"★ ":"🔒 "}${x[0]}</span>`).join("")}</div>
+ <p class="mute" style="margin-top:16px">Data hanya tersimpan di perangkat ini.</p><button class="btn o" data-a="reset">Hapus data saya</button>`}
+ if(scr==="set"){h=head("Pengaturan Aksesibilitas");b=`<div class="set"><span>Ukuran huruf</span><span><button class="btn o" style="display:inline-block;width:auto;margin:0" data-a="fs" data-d="-.1" aria-label="Perkecil huruf">A−</button> ${Math.round(P.fs*100)}% <button class="btn o" style="display:inline-block;width:auto;margin:0" data-a="fs" data-d=".1" aria-label="Perbesar huruf">A+</button></span></div>
+ <label class="set"><span>Kontras tinggi</span><input type="checkbox" data-a="hc" ${P.hc?"checked":""}></label>
+ <label class="set"><span>Tampilkan harakat</span><input type="checkbox" data-a="hv" ${P.hv?"checked":""}></label>
+ <label class="set"><span>Kecepatan audio</span><select data-a="rate"><option value=".6" ${P.rate==.6?"selected":""}>0,6x</option><option value=".8" ${P.rate==.8?"selected":""}>0,8x</option><option value="1" ${P.rate==1?"selected":""}>1x</option></select></label>
+ <label class="set"><span>Kurangi animasi</span><input type="checkbox" data-a="rm" ${P.rm?"checked":""}></label>
+ <div class="card" style="margin-top:14px"><span class="mute">Pratinjau</span><p class="ar big" lang="ar">${H("قَلَمٌ")}</p></div>
+ <p class="mute">Semua gambar memiliki teks alternatif, dan tombol dapat dibaca pembaca layar.</p>`}
+ if(scr==="ar"){h=head("Scan Benda (AR)",1);const c=ar!==null?W[ar]:null;b=`<div class="cam" aria-live="polite">${c?`<span class="it">${c[3]}<button class="bub ar" lang="ar" style="font-size:2rem" data-a="arsay" aria-label="Dengar ${c[2]}">${H(c[0])}</button></span><p>Ketuk kata untuk mendengar</p>`:`<p style="margin-top:80px">Pilih benda di bawah untuk mensimulasikan pemindaian.</p>`}</div>
+ <p class="mute">Prototipe ini mensimulasikan kamera. Pada aplikasi sungguhan, foto tidak disimpan dan diproses di perangkat.</p>
+ <h2>Tanpa kamera? Pilih dari galeri</h2><div class="g3">${W.map((w,i)=>`<button class="btn o" style="font-size:2rem" data-a="arpick" data-i="${i}" aria-label="${w[2]}">${w[3]}</button>`).join("")}</div>`}
+ $("#app").innerHTML=h+`<main>${b}</main>`+(nav(scr)?`<nav aria-label="Navigasi utama">${[["home","Beranda"],["menu","Materi"],["prof","Progres"],["set","Atur"]].map(x=>`<button data-a="go" data-s="${x[0]}" ${scr===x[0]?'aria-current="page"':""}>${x[1]}</button>`).join("")}</nav>`:"");
+ window.scrollTo(0,0)}
+function quiz(l){const[a,z]=l<2?LV[l].r:[0,10];let pool=[...Array(z-a).keys()].map(i=>i+a);pool=sh(pool.filter(i=>!P.ok.includes(i))).concat(sh(pool.filter(i=>P.ok.includes(i)))).slice(0,5);act={l,q:pool,k:0,res:[],done:0,sel:null,msg:""};nq0();go("quiz")}
+function nq0(){const q=act.q[act.k];act.o=sh([q,...sh(W.map((_,i)=>i).filter(i=>i!==q)).slice(0,2)]);act.done=0;act.sel=null;act.msg=""}
+function mark(i,ok){act.done=1;act.sel=i;act.res.push({i:act.q[act.k],ok});if(ok&&!P.ok.includes(act.q[act.k]))P.ok.push(act.q[act.k]);act.msg=ok?"✓ Tepat! Bacaannya: "+W[act.q[act.k]][1]:"! Belum tepat. Jawaban benar: "+W[act.q[act.k]][1];save();draw()}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(!t||t.tagName==="INPUT"||t.tagName==="SELECT")return;const a=t.dataset.a,d=t.dataset;
+ if(a==="start"){P.name=($("#nm").value||"").trim().slice(0,20);P.kls=($("#kls").value||"").trim().slice(0,12);P.onb=1;save();hist=[];scr="home";draw()}
+ else if(a==="go")go(d.s);else if(a==="back"){scr=hist.pop()||"home";draw()}
+ else if(a==="learn"){lvl=+d.l;wi=LV[lvl].r[0];go("word")}
+ else if(a==="say")speak(W[wi][0].replace(/ٌ|ٍ/g,""),0);else if(a==="slow")speak(W[wi][0].replace(/ٌ|ٍ/g,""),1);
+ else if(a==="prev"){wi--;draw()}else if(a==="next"){if(wi===LV[lvl].r[1]-1)quiz(lvl);else{wi++;draw()}}
+ else if(a==="quiz")quiz(+d.l);
+ else if(a==="pick")mark(+d.i,+d.i===act.q[act.k]);
+ else if(a==="nq"){if(act.k===act.q.length-1)go("fb");else{act.k++;nq0();draw()}}
+ else if(a==="mic"){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast("Pengenalan suara tidak didukung di sini. Pilih jawaban saja.");const r=new SR();r.lang="ar-SA";r.onresult=ev=>{const tx=strip(ev.results[0][0].transcript).trim();const i=W.findIndex(w=>strip(w[0]).replace(/[ًٌٍ]/g,"")===tx.replace(/[ًٌٍ]/g,""));mark(act.q[act.k],tx.includes(strip(W[act.q[act.k]][0])))};r.onerror=()=>toast("Suara tidak terdengar. Coba lagi atau pilih jawaban.");toast("Silakan ucapkan sekarang…");r.start()}
+ else if(a==="arpick"){ar=+d.i;draw()}else if(a==="arsay")speak(W[ar][0],0);
+ else if(a==="fs"){P.fs=Math.min(1.6,Math.max(.85,+(P.fs+ +d.d).toFixed(2)));save();look();draw()}
+ else if(a==="off")toast("Di aplikasi sungguhan, materi level diunduh agar bisa dipakai tanpa internet.");
+ else if(a==="reset"){P={name:"",kls:"",seen:[],ok:[],hv:1,fs:1,hc:0,rate:.8,rm:0,onb:0};save();look();hist=[];scr="onb";draw()}});
+document.addEventListener("change",e=>{const t=e.target,a=t.dataset.a;if(!a)return;if(a==="hc")P.hc=+t.checked;if(a==="hv")P.hv=+t.checked;if(a==="rm")P.rm=+t.checked;if(a==="rate")P.rate=+t.value;save();look();draw()});
+look();draw();
+</script></body></html>
